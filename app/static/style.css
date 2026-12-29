@@ -1,0 +1,235 @@
+/* Besley is a Clarendon, the bold slab long used for ledger headings.
+   Atkinson Hyperlegible is drawn so that similar digits are hard to confuse. */
+@font-face {
+  font-family: "Besley";
+  src: url("fonts/besley.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --bg: #e6efec;
+  --surface: #ffffff;
+  --text: #14241f;
+  --text-muted: #485a54;
+  --line: #6f827b;
+  --line-soft: #ccd9d4;
+  --accent: #0b5746;
+  --accent-pressed: #073c30;
+  --on-accent: #ffffff;
+  --danger: #a11d3a;
+
+  --display: "Besley", Georgia, serif;
+  --body: "Atkinson Hyperlegible Next", Verdana, sans-serif;
+
+  --size-small: 0.9375rem;
+  --size-body: 1.0625rem;
+  --size-question: 1.375rem;
+  --size-title: 2.25rem;
+
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--size-body)/1.5 var(--body);
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+p { text-wrap: pretty; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 46rem);
+  gap: 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.intro {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 48px 0;
+}
+
+h1 {
+  font: 700 var(--size-title)/1.08 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.dataset { color: var(--text-muted); font-size: var(--size-small); }
+
+.secondary {
+  padding: 8px 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+.secondary:hover { background: var(--line-soft); }
+.secondary:active { background: var(--line-soft); color: var(--accent-pressed); }
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 48px;
+}
+
+.examples h2 { font: 700 var(--size-question)/1.2 var(--display); }
+.examples ul { display: grid; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
+.examples button {
+  width: 100%;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+.examples button:hover { background: var(--line-soft); }
+.examples button:active { background: var(--line-soft); color: var(--accent-pressed); }
+
+.exchange { padding-bottom: 48px; scroll-margin-top: 32px; }
+.exchange h2 {
+  margin-bottom: 16px;
+  font: 700 var(--size-question)/1.25 var(--display);
+  overflow-wrap: anywhere;
+}
+
+.waiting { color: var(--text-muted); }
+
+.answer { display: grid; gap: 12px; max-width: 65ch; overflow-wrap: anywhere; }
+.answer ul, .answer ol { padding-left: 24px; }
+.answer li + li { margin-top: 4px; }
+.answer h3 { font-size: var(--size-body); }
+.answer strong { font-weight: 700; }
+
+/* A double rule is how bookkeepers mark a checked total. Here it marks an
+   amount that also appears in the records below the answer. */
+.checked {
+  text-decoration: underline double;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.records {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--size-small);
+}
+.records > * + * { margin-top: 16px; }
+.records .note { color: var(--text-muted); }
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 12px 0 4px;
+  border: solid var(--text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 150ms ease-out;
+}
+details[open] > summary::before { transform: rotate(45deg); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px 8px 4px; text-align: left; vertical-align: bottom; }
+th { font-weight: 700; border-bottom: 1px solid var(--line); }
+tbody tr + tr td { border-top: 1px solid var(--line-soft); }
+.number { padding-right: 4px; text-align: right; white-space: nowrap; }
+
+form {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 16px 0 24px;
+  background: var(--bg);
+}
+label { display: block; margin-bottom: 8px; font-weight: 700; }
+.field { display: flex; gap: 8px; align-items: stretch; }
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+
+.primary {
+  width: 7rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.primary:hover, .primary:active { background: var(--accent-pressed); }
+.primary[aria-disabled="true"] { background: var(--text-muted); cursor: progress; }
+
+.problem { color: var(--danger); font-weight: 700; }
+.problem:not(:empty) { margin-top: 8px; }
+
+@media (max-width: 860px) {
+  :root { --size-title: 1.875rem; }
+  .page { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 0 16px; }
+  .intro { position: static; gap: 12px; padding: 24px 0 0; }
+  main { min-height: 0; padding-top: 0; }
+  form { margin-top: 32px; }
+  .examples ul { margin-top: 12px; }
+  .primary { width: 5.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

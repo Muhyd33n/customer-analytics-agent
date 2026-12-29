@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the customer records</title>
+  <meta name="description" content="Ask about customer revenue and purchases, and see the records behind each answer.">
+  <meta name="theme-color" content="#e6efec">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="intro">
+      <h1>Ask the customer records</h1>
+      <p>Type a question in everyday English. Each answer comes with the records it was written from.</p>
+      <p class="dataset" id="dataset"></p>
+      <button class="secondary" id="restart" type="button" hidden>Start a new conversation</button>
+    </header>
+
+    <main>
+      <section class="examples" id="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try one of these</h2>
+        <ul>
+          <li><button type="button">Compare Champions and Loyal customers by revenue</button></li>
+          <li><button type="button">As of 19 November 2026, who has not bought anything for 90 days?</button></li>
+          <li><button type="button">As of 19 November 2026, which customers have spent the most, and how recently did they buy?</button></li>
+          <li><button type="button">Which customer segment brings in the most revenue?</button></li>
+        </ul>
+      </section>
+
+      <div id="conversation" aria-live="polite"></div>
+
+      <form id="ask" novalidate>
+        <label for="question">Your question</label>
+        <div class="field">
+          <textarea id="question" name="question" rows="2" maxlength="500" aria-describedby="problem" autocomplete="off"></textarea>
+          <button class="primary" type="submit">Ask</button>
+        </div>
+        <p class="problem" id="problem" role="alert"></p>
+      </form>
+    </main>
+  </div>
+  <noscript>This page needs JavaScript to send questions.</noscript>
+</body>
+</html>
