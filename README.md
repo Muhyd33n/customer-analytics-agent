@@ -6,6 +6,8 @@ Ask customer analytics questions in plain English and get answers calculated by 
 > Compare Champions and Loyal customers by revenue.
 > Which customers have not purchased in the last 90 days?
 
+![The web page answering which customers have not bought anything for 90 days, with the matching customer records in a table below the answer](docs/screenshot.png)
+
 ## How it works
 
 ```text
