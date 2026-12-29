@@ -11,11 +11,12 @@ from typing import Annotated
 import openai
 import uvicorn
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
+from . import access
 from .agent import answer_question
 from .database import (
     get_dataset_summary,
@@ -26,8 +27,7 @@ from .execution_logger import save_execution_record
 
 logger = logging.getLogger(__name__)
 
-# Local only: there is no sign-in, and every question uses the owner's key.
-HOST = "127.0.0.1"
+LOCAL_HOST = "127.0.0.1"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 NO_KEY_MESSAGE = (
@@ -36,6 +36,13 @@ NO_KEY_MESSAGE = (
 )
 
 app = FastAPI(title="Customer Analytics AI Agent")
+
+
+questions_today = access.DailyCounter()
+
+
+class AccessCode(BaseModel):
+    code: Annotated[str, StringConstraints(max_length=200)]
 
 
 class Question(BaseModel):
@@ -72,6 +79,34 @@ def get_client():
     return create_client(api_key)
 
 
+AccessCookie = Annotated[str | None, Cookie(alias=access.COOKIE_NAME)]
+
+
+def require_access(token: AccessCookie = None):
+    if not access.has_access(token):
+        raise HTTPException(401, "Enter the access code to ask questions.")
+
+
+@app.get("/api/session")
+def session(token: AccessCookie = None):
+    return {"signed_in": access.has_access(token)}
+
+
+@app.post("/api/session", status_code=204)
+def sign_in(body: AccessCode, response: Response):
+    if not access.is_correct_code(body.code):
+        raise HTTPException(401, "That code is not right. Check it and try again.")
+
+    response.set_cookie(
+        access.COOKIE_NAME,
+        access.create_token(),
+        max_age=30 * 24 * 60 * 60,
+        httponly=True,
+        secure=True,
+        samesite="strict",
+    )
+
+
 @app.get("/api/dataset")
 def dataset():
     return get_dataset_summary()
@@ -79,8 +114,16 @@ def dataset():
 
 # A plain "def": FastAPI runs it in a worker thread, so a slow model call
 # does not block other requests.
-@app.post("/api/ask")
+@app.post("/api/ask", dependencies=[Depends(require_access)])
 def ask(body: Question, client=Depends(get_client)) -> Answer:
+    # Counted before the call, because a failed answer can still cost money.
+    if not questions_today.take(access.get_daily_limit()):
+        raise HTTPException(
+            429,
+            "Today's question limit has been reached. It starts again at "
+            "midnight UTC.",
+        )
+
     try:
         result = answer_question(
             client, body.question, body.previous_response_id
@@ -146,20 +189,27 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 def main():
     logging.basicConfig(level=logging.WARNING)
+    load_dotenv()
+
+    # A hosting service sets HOST to 0.0.0.0 so that visitors can connect.
+    host = os.getenv("HOST", LOCAL_HOST)
+    access.check_hosting_settings(host)
 
     # Creates the demo data on first use and never changes an existing file.
     initialise_database()
     require_database()
 
     port = int(os.getenv("PORT", "8000"))
-    url = f"http://{HOST}:{port}"
-    print(f"Open {url} in your browser. Press Ctrl+C here to stop.")
 
-    opener = threading.Timer(1, webbrowser.open, [url])
-    opener.daemon = True
-    opener.start()
+    if host == LOCAL_HOST:
+        url = f"http://{host}:{port}"
+        print(f"Open {url} in your browser. Press Ctrl+C here to stop.")
 
-    uvicorn.run(app, host=HOST, port=port, log_level="warning")
+        opener = threading.Timer(1, webbrowser.open, [url])
+        opener.daemon = True
+        opener.start()
+
+    uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
 if __name__ == "__main__":

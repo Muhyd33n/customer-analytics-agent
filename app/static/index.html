@@ -21,7 +21,18 @@
     </header>
 
     <main>
-      <section class="examples" id="examples" aria-labelledby="examples-title">
+      <form class="access" id="access" novalidate hidden>
+        <h2>This demo needs an access code</h2>
+        <label for="code">Access code</label>
+        <div class="field">
+          <input id="code" name="code" type="password" maxlength="200" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="access-problem">
+          <button class="primary" type="submit">Continue</button>
+        </div>
+        <p class="problem" id="access-problem" role="alert"></p>
+        <p class="note">Access is by request. If you do not have a code, ask the person who told you about this demo.</p>
+      </form>
+
+      <section class="examples" id="examples" aria-labelledby="examples-title" hidden>
         <h2 id="examples-title">Try one of these</h2>
         <ul>
           <li><button type="button">Compare Champions and Loyal customers by revenue</button></li>
@@ -33,13 +44,14 @@
 
       <div id="conversation" aria-live="polite"></div>
 
-      <form id="ask" novalidate>
+      <form class="ask" id="ask" novalidate hidden>
         <label for="question">Your question</label>
         <div class="field">
           <textarea id="question" name="question" rows="2" maxlength="500" aria-describedby="problem" autocomplete="off"></textarea>
           <button class="primary" type="submit">Ask</button>
         </div>
         <p class="problem" id="problem" role="alert"></p>
+        <p class="note">Questions are sent to OpenAI to be answered, so leave out personal details.</p>
       </form>
     </main>
   </div>

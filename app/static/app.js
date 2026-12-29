@@ -7,11 +7,17 @@ const box = document.querySelector("#question");
 const askButton = form.querySelector("button");
 const problem = document.querySelector("#problem");
 const restart = document.querySelector("#restart");
+const accessForm = document.querySelector("#access");
+const codeBox = document.querySelector("#code");
+const accessButton = accessForm.querySelector("button");
+const accessProblem = document.querySelector("#access-problem");
 
 const OPEN_ROW_LIMIT = 6;
 const pounds = new Intl.NumberFormat("en-GB", {
   style: "currency", currency: "GBP", maximumFractionDigits: 0,
 });
+
+const CANNOT_CONNECT = "The app could not be reached. Check that it is running, then try again.";
 
 let previousResponseId = null;
 let waiting = false;
@@ -35,6 +41,82 @@ function count(number, noun) {
   return `${number} ${noun}${number === 1 ? "" : "s"}`;
 }
 
+/* Access code: only used when the app is hosted for other people */
+
+function showAccessForm() {
+  accessForm.hidden = false;
+  form.hidden = true;
+  examples.hidden = true;
+  codeBox.focus();
+}
+
+function showQuestions() {
+  accessForm.hidden = true;
+  accessProblem.textContent = "";
+  codeBox.value = "";
+  form.hidden = false;
+  examples.hidden = conversation.childElementCount > 0;
+}
+
+async function signIn(code) {
+  if (accessButton.getAttribute("aria-disabled") === "true") return;
+
+  if (!code) {
+    accessProblem.textContent = "Enter the access code first.";
+    codeBox.focus();
+    return;
+  }
+
+  accessButton.setAttribute("aria-disabled", "true");
+  accessProblem.textContent = "";
+
+  try {
+    const response = await fetch("/api/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+
+    if (response.ok) {
+      showQuestions();
+      box.focus();
+    } else {
+      const body = await response.json().catch(() => null);
+      showAccessForm();
+      accessProblem.textContent = typeof body?.detail === "string"
+        ? body.detail
+        : "The code could not be checked. Try again.";
+    }
+  } catch {
+    showAccessForm();
+    accessProblem.textContent = CANNOT_CONNECT;
+  } finally {
+    accessButton.setAttribute("aria-disabled", "false");
+  }
+}
+
+async function start() {
+  // A link ending in #code=... signs the visitor in. Browsers do not send
+  // the part after # to the server, so the code stays out of its logs.
+  const code = new URLSearchParams(location.hash.slice(1)).get("code");
+
+  if (code) {
+    history.replaceState(null, "", location.pathname);
+    await signIn(code);
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/session");
+    const { signed_in: signedIn } = await response.json();
+    if (signedIn) showQuestions();
+    else showAccessForm();
+  } catch {
+    showQuestions();
+    problem.textContent = CANNOT_CONNECT;
+  }
+}
+
 /* Asking */
 
 async function requestAnswer(question) {
@@ -49,10 +131,13 @@ async function requestAnswer(question) {
       }),
     });
   } catch {
-    throw new Error("The app is not running. Start it again with: python -m app.web");
+    throw new Error(CANNOT_CONNECT);
   }
 
   const body = await response.json().catch(() => null);
+
+  // The code was changed, or the sign-in expired.
+  if (response.status === 401) showAccessForm();
 
   if (!response.ok || !body) {
     throw new Error(
@@ -102,12 +187,12 @@ async function ask(question) {
     exchange.scrollIntoView({ block: "start" });
   } catch (error) {
     exchange.remove();
-    examples.hidden = conversation.childElementCount > 0;
+    examples.hidden = form.hidden || conversation.childElementCount > 0;
     box.value ||= question;
     problem.textContent = error.message;
   } finally {
     setWaiting(false);
-    box.focus({ preventScroll: true });
+    if (!form.hidden) box.focus({ preventScroll: true });
   }
 }
 
@@ -302,6 +387,13 @@ function recordTable(title, columns, rows) {
 
 /* Events */
 
+accessForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  signIn(codeBox.value.trim());
+});
+
+codeBox.addEventListener("input", () => { accessProblem.textContent = ""; });
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   ask(box.value.trim());
@@ -341,3 +433,4 @@ async function showDataset() {
 }
 
 showDataset().catch(() => {});
+start();

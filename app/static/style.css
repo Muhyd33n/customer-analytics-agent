@@ -122,6 +122,14 @@ main {
 .examples button:hover { background: var(--line-soft); }
 .examples button:active { background: var(--line-soft); color: var(--accent-pressed); }
 
+.access { max-width: 32rem; }
+.access h2 {
+  margin-bottom: 24px;
+  font: 700 var(--size-question)/1.2 var(--display);
+}
+.access .note { margin-top: 16px; }
+.ask .note { margin-top: 8px; }
+
 .exchange { padding-bottom: 48px; scroll-margin-top: 32px; }
 .exchange h2 {
   margin-bottom: 16px;
@@ -155,7 +163,7 @@ main {
   font-size: var(--size-small);
 }
 .records > * + * { margin-top: 16px; }
-.records .note { color: var(--text-muted); }
+.note { color: var(--text-muted); font-size: var(--size-small); }
 
 summary {
   display: flex;
@@ -184,7 +192,7 @@ th { font-weight: 700; border-bottom: 1px solid var(--line); }
 tbody tr + tr td { border-top: 1px solid var(--line-soft); }
 .number { padding-right: 4px; text-align: right; white-space: nowrap; }
 
-form {
+.ask {
   position: sticky;
   bottom: 0;
   margin-top: auto;
@@ -194,7 +202,7 @@ form {
 label { display: block; margin-bottom: 8px; font-weight: 700; }
 .field { display: flex; gap: 8px; align-items: stretch; }
 
-textarea {
+textarea, input {
   flex: 1;
   min-width: 0;
   max-height: 160px;
@@ -225,7 +233,7 @@ textarea {
   .page { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 0 16px; }
   .intro { position: static; gap: 12px; padding: 24px 0 0; }
   main { min-height: 0; padding-top: 0; }
-  form { margin-top: 32px; }
+  .ask { margin-top: 32px; }
   .examples ul { margin-top: 12px; }
   .primary { width: 5.5rem; }
 }

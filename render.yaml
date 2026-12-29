@@ -1,0 +1,22 @@
+# Hosting setup for Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: customer-analytics-agent
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.web
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DAILY_QUESTION_LIMIT
+        value: "50"
+      # Render asks for these two. Never write their values in this file.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ACCESS_CODE
+        sync: false

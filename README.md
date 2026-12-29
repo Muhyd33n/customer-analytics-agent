@@ -8,6 +8,10 @@ Ask customer analytics questions in plain English and get answers calculated by 
 
 ![The web page answering which customers have not bought anything for 90 days, with the matching customer records in a table below the answer](docs/screenshot.png)
 
+## Live demo
+
+A live demo is available on request. Contact me through [my GitHub profile](https://github.com/Muhyd33n) and I will send you a private link.
+
 ## How it works
 
 ```text
@@ -42,8 +46,8 @@ RFM tools use today's date unless the question gives one. A single call returns 
 - All data is synthetic: 12 customers, 18 transactions, £486,870 in revenue. The transaction values are not realistic consumer spending.
 - The last demo transaction is dated 2026-11-12, so ask "as of 2026-11-19" for stable results.
 - Segment names are stored labels. They are not calculated from RFM values, and RFM scoring is not implemented.
-- GBP only. The app runs on your own computer only. It has no sign-in or usage limit, so add both before hosting it publicly.
-- Questions and answers are saved in `logs/executions.jsonl` on your computer.
+- GBP only. There is one shared access code rather than individual accounts.
+- Questions and answers are saved in `logs/executions.jsonl` on the computer running the app.
 
 ## Setup
 
@@ -68,6 +72,19 @@ This opens http://127.0.0.1:8000 in your browser. Each question uses your OpenAI
 A double underline marks an amount in the answer that also appears in the records shown below it. Differences and percentages are worked out by the model from those records, so they are not marked.
 
 API documentation is at http://127.0.0.1:8000/docs while the app is running.
+
+## Host it
+
+`render.yaml` sets up a free web service on [Render](https://render.com). In Render, choose **New > Blueprint**, select this repository and enter the two secrets when asked.
+
+| Variable | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | Pays for every visitor's questions |
+| `ACCESS_CODE` | Shared code of at least 10 characters. Visitors must enter it |
+| `DAILY_QUESTION_LIMIT` | Questions a day across all visitors. The default is 50 |
+| `HOST` | `0.0.0.0` when hosted. The app then refuses to start without an access code |
+
+A link ending in `#code=YOUR-CODE` signs a visitor in without typing. The question count is held in memory and starts again whenever the app restarts, so also set a budget on the OpenAI account.
 
 ## Test it
 
@@ -95,6 +112,7 @@ python -m app.run_agent_evaluation   # evaluate the live agent
 | Path | Purpose |
 |---|---|
 | `app/web.py`, `app/static/` | Web API and page |
+| `app/access.py`, `render.yaml` | Access code, daily limit and hosting setup |
 | `app/agent.py`, `app/orchestrator.py` | Question handling and multi-round agent loop |
 | `app/tool_executor.py`, `app/validation.py` | Tool registry, argument checks and errors |
 | `app/analytics.py`, `app/rfm.py` | Functions behind the tools |
